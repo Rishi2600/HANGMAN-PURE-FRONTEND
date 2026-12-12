@@ -163,7 +163,7 @@ function App() {
           unstyled: true,
           classNames: {
             toast:
-              'flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 font-semibold text-paper shadow-lift',
+              'flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 font-sans font-semibold text-paper shadow-lift',
           },
         }}
       />

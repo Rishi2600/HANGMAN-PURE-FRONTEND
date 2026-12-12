@@ -51,8 +51,8 @@ export function GameOverModal({ game, stats, onPlayAgain, onMenu, onClose }: Pro
     // Picking by id (not Math.random) keeps rendering pure and the title stable across re-renders.
     <Modal title={won ? CHEERS[game.id % CHEERS.length] : 'Out of lives.'} onClose={onClose}>
       <div className="flex flex-col items-center gap-5 text-center">
-        <div className={`-mt-2 grid size-28 place-items-center rounded-full ${won ? 'bg-kernel-soft' : 'bg-skin-soft'}`}>
-          <svg viewBox="-60 -10 120 160" className={`h-24 w-auto ${won ? 'animate-bob' : 'animate-sway'}`} aria-hidden="true">
+        <div className={`-mt-2 grid size-36 place-items-center overflow-hidden rounded-full ${won ? 'bg-kernel-soft' : 'bg-skin-soft'}`}>
+          <svg viewBox="-55 -5 110 150" className={`h-32 w-auto ${won ? 'animate-bob' : 'animate-sway'}`} aria-hidden="true">
             <Pista mood={won ? 'happy' : 'dead'} waving={won} />
           </svg>
         </div>

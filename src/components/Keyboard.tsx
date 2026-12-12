@@ -18,6 +18,7 @@ const KEY_STYLES = {
   wrong: 'translate-y-[3px] border-skin/30 bg-skin-soft text-skin line-through decoration-2',
 }
 
+// Every key is capped at a tenth of the row (minus gaps), so short rows don't stretch their keys.
 // memo: the keyboard only re-renders when its props change, not on every parent render.
 // That relies on `onGuess` being a stable function (see useStableCallback in App).
 function KeyboardImpl({ word, guessed, disabled, onGuess }: Props) {
@@ -39,7 +40,7 @@ function KeyboardImpl({ word, guessed, disabled, onGuess }: Props) {
                 whileTap={{ scale: 0.92 }}
                 transition={{ duration: 0.3 }}
                 aria-label={`${letter.toUpperCase()}${used ? (state === 'correct' ? ', in the word' : ', not in the word') : ''}`}
-                className={`h-13 min-w-0 flex-1 basis-0 rounded-xl border-2 font-mono text-lg font-bold uppercase transition-[translate,box-shadow,background-color] duration-150 disabled:cursor-not-allowed sm:h-14 sm:max-w-13 sm:text-xl ${KEY_STYLES[state]} ${disabled && !used ? 'opacity-40' : ''}`}
+                className={`h-13 min-w-0 max-w-[calc((100%-2.25rem)/10)] flex-1 basis-0 rounded-xl border-2 font-mono text-lg font-bold uppercase transition-[translate,box-shadow,background-color] duration-150 disabled:cursor-not-allowed sm:h-14 sm:max-w-13 sm:text-xl ${KEY_STYLES[state]} ${disabled && !used ? 'opacity-40' : ''}`}
               >
                 {letter}
               </motion.button>

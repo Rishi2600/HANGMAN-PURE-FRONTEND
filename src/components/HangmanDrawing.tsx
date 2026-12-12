@@ -31,7 +31,7 @@ function HangmanDrawingImpl({ livesLeft, status }: Props) {
       aria-label={
         won ? 'Pista the pistachio, saved and celebrating' : `Hangman drawing: ${shown} of ${TOTAL} parts drawn`
       }
-      className="h-60 w-auto overflow-visible sm:h-80"
+      className="h-60 w-auto overflow-visible sm:h-80 lg:h-[26rem]"
       fill="none"
       strokeLinecap="round"
     >

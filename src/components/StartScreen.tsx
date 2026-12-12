@@ -72,11 +72,11 @@ export function StartScreen(props: Props) {
     <motion.div variants={grid} initial="hidden" animate="show" className="grid gap-4 pb-6 lg:grid-cols-12 lg:gap-5">
       <motion.section
         variants={tile}
-        className={`${card} relative flex min-h-72 flex-col justify-end overflow-hidden bg-kernel-soft lg:col-span-7 lg:min-h-96`}
+        className={`${card} relative flex min-h-72 flex-col justify-end overflow-hidden bg-kernel-soft pt-40 sm:pt-8 lg:col-span-7 lg:min-h-96`}
       >
         <svg
           viewBox="-60 -40 120 190"
-          className="absolute -right-2 bottom-0 h-56 w-auto animate-bob sm:right-6 sm:h-80"
+          className="absolute top-4 right-6 h-36 w-auto animate-bob sm:top-auto sm:bottom-0 sm:h-80"
           aria-hidden="true"
         >
           <Pista mood="calm" waving />
