@@ -25,6 +25,8 @@
   --skin: #8e3b52;
   --skin-soft: #f2dde2;
   --husk: #8a7252;
+  --shell: #e8dcc1; /* the mascot's shell */
+  --nut-line: #1f2b16; /* mascot outline: a dark sticker edge in both themes */
   --scrim: #0e1409; /* modal backdrop: stays dark in both themes */
   --grain-opacity: 0.06;
 }
@@ -43,6 +45,8 @@
   --skin: #e08a9c;
   --skin-soft: #3a2129;
   --husk: #b9a07a;
+  --shell: #d9c7a0;
+  --nut-line: #0b0f08;
   --scrim: #050803;
   --grain-opacity: 0.09;
 }
@@ -63,6 +67,8 @@
   --color-skin: var(--skin);
   --color-skin-soft: var(--skin-soft);
   --color-husk: var(--husk);
+  --color-shell: var(--shell);
+  --color-nut-line: var(--nut-line);
   --color-scrim: var(--scrim);
 
   /* Tactile depth: a solid "side" under raised things. Pressing removes it (see .press). */
