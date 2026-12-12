@@ -1,6 +1,6 @@
 # Hangman
 
-A fast, friendly Hangman game built with React. Pure frontend: no backend, no accounts, works offline.
+A fast, friendly Hangman game built with React, starring **Pista**, a pistachio you're trying to save. Pure frontend: no backend, no accounts, works offline.
 
 **Play:** https://rishi2600.github.io/HANGMAN-PURE-FRONTEND/
 
@@ -12,14 +12,19 @@ A fast, friendly Hangman game built with React. Pure frontend: no backend, no ac
   - Hard: 6 lives, no hints
 - **Daily challenge**: the same word for every player each day, with a Wordle-style emoji result to share
 - **Score, streaks and stats** saved on your device. Refresh mid-game and you carry on where you left off.
-- Animated SVG gallows, confetti, synthesised sound effects (mutable), and light and dark themes
+- **Pista**, an animated SVG mascot drawn piece by piece as you miss. Its face goes from calm to nervous to scared, and on a win it drops out of the noose and celebrates.
+- A tactile pistachio-palette UI: keycaps that sink when pressed, letter tiles that flip in, a sliding selection pill, and a bento-grid menu
+- Light and dark themes, switched with a circular reveal (View Transitions API)
+- Pistachio-shaped confetti, synthesised sound effects with matching phone vibrations (both mutable), and toast messages
+- Stats with a win-rate ring and a wins-by-lives-left chart, plus animated numbers
+- Bottom-sheet dialogs on phones that you can drag down to close
 - Play with the on-screen keyboard or a physical one (`Enter` starts a new game)
 - Accessible: screen-reader announcements, focus-trapped dialogs, and support for the reduced-motion setting
 - Installable PWA that works offline
 
 ## Tech stack
 
-React 18 · TypeScript · Vite 7 · Tailwind CSS v4 · Motion · Vitest + Testing Library · Playwright · GitHub Actions + GitHub Pages
+React 18 · TypeScript · Vite 7 · Tailwind CSS v4 · Motion · Sonner (toasts) · NumberFlow (animated numbers) · Fontsource (self-hosted Bricolage Grotesque + JetBrains Mono) · canvas-confetti · Vitest + Testing Library · Playwright · GitHub Actions + GitHub Pages
 
 ## Getting started
 
@@ -43,10 +48,10 @@ npm run dev        # http://localhost:5173/HANGMAN-PURE-FRONTEND/
 ```
 src/
   game/        pure game logic: reducer state machine, word bank, daily challenge, stats (unit-tested)
-  components/  UI: screens, gallows, keyboard, modals, error boundary
+  components/  UI: screens, Pista the mascot, gallows, keyboard, modals, error boundary
   hooks/       useLocalStorage, usePhysicalKeyboard, useSound, useStableCallback
   settings/    theme + sound context
-  lib/         storage, Web Audio sounds, confetti
+  lib/         storage, Web Audio sounds, haptics, confetti, view transitions
 e2e/           Playwright tests
 ```
 

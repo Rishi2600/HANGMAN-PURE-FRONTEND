@@ -76,9 +76,6 @@
   --shadow-key-sm: 0 3px 0 var(--edge);
   --shadow-key-kernel: 0 4px 0 var(--kernel-edge);
   --shadow-lift: 0 28px 60px -28px color-mix(in oklab, var(--scrim) 55%, transparent);
-  /* Kept for components not yet moved to the tactile style. */
-  --shadow-hard: 0 4px 0 var(--edge);
-  --shadow-hard-sm: 0 3px 0 var(--edge);
 }
 
 @theme {
