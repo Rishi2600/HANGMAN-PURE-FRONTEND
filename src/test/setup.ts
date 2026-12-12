@@ -3,7 +3,7 @@ import { afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 
 // jsdom has no canvas, so the confetti library is stubbed out.
-vi.mock('canvas-confetti', () => ({ default: vi.fn() }))
+vi.mock('canvas-confetti', () => ({ default: Object.assign(vi.fn(), { shapeFromPath: vi.fn(() => ({})) }) }))
 
 // jsdom doesn't implement matchMedia; theme + reduced-motion checks need it.
 Object.defineProperty(window, 'matchMedia', {
