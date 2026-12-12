@@ -76,7 +76,7 @@ export function StartScreen(props: Props) {
       >
         <svg
           viewBox="-60 -40 120 190"
-          className="absolute top-4 right-6 h-36 w-auto animate-bob sm:top-auto sm:bottom-0 sm:h-80"
+          className="absolute top-4 right-6 h-36 w-auto animate-bob sm:top-auto sm:right-2 sm:bottom-0 sm:h-72"
           aria-hidden="true"
         >
           <Pista mood="calm" waving />

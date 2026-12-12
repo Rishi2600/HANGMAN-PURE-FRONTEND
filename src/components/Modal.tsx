@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, type PanInfo } from 'motion/react'
+import { motion, useDragControls, type PanInfo } from 'motion/react'
 import { CloseIcon } from './Icons'
 
 type Props = {
@@ -15,6 +15,8 @@ const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1
 export function Modal({ title, onClose, children }: Props) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
+  // Drag starts only from the handle (dragListener={false}), so taps on buttons and scrolling stay normal.
+  const dragControls = useDragControls()
 
   // Move focus into the dialog on open and give it back to the trigger on close.
   useEffect(() => {
@@ -68,12 +70,20 @@ export function Modal({ title, onClose, children }: Props) {
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 28 }}
         drag="y"
+        dragListener={false}
+        dragControls={dragControls}
         dragConstraints={{ top: 0, bottom: 0 }}
         dragElastic={{ top: 0, bottom: 0.6 }}
         onDragEnd={onDragEnd}
         className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-surface px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift sm:rounded-[2rem] sm:p-8"
       >
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          onPointerDown={(event) => dragControls.start(event)}
+          className="-mx-6 -mt-3 flex cursor-grab touch-none justify-center pt-3 pb-4 sm:hidden"
+        >
+          <span className="h-1.5 w-12 rounded-full bg-line" />
+        </div>
         <button
           type="button"
           onClick={onClose}
