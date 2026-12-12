@@ -104,7 +104,7 @@ function App() {
   const showGame = screen === 'game' && game.status !== 'idle'
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-4 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-6 pt-[env(safe-area-inset-top)] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <Header onBack={showGame ? () => setScreen('menu') : undefined} onOpenStats={() => setStatsOpen(true)} />
 
       <main className="flex flex-1 flex-col">

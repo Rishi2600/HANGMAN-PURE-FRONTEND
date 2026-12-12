@@ -8,7 +8,7 @@ import { Button } from './Button'
 import { GameOverModal } from './GameOverModal'
 import { HangmanDrawing } from './HangmanDrawing'
 import { HangmanWord } from './HangmanWord'
-import { ArrowIcon } from './Icons'
+import { ArrowIcon, BulbIcon } from './Icons'
 import { Keyboard } from './Keyboard'
 import { LivesBar } from './LivesBar'
 
@@ -46,55 +46,70 @@ export function GameScreen({ game, stats, onGuess, onHint, onPlayAgain, onMenu }
     if (misses > 0) void animate(scope.current, { x: [0, -9, 9, -6, 6, 0] }, { duration: 0.4 })
   }, [misses, animate, scope])
 
+  const won = game.status === 'won'
+
   return (
-    <div className="flex flex-1 flex-col items-center gap-4 sm:gap-6">
-      <div className="flex w-full flex-wrap items-center justify-between gap-2">
-        <span className="rounded-md border-2 border-ink px-2.5 py-1 font-mono text-xs font-bold tracking-widest uppercase">
-          {game.mode === 'daily' ? `Daily #${dailyNumber(game.dailyKey ?? '')}` : DIFFICULTIES[game.difficulty].label}
-          {' · '}
-          {category.label}
-        </span>
-        <LivesBar livesLeft={lives} maxLives={DIFFICULTIES[game.difficulty].lives} />
-      </div>
-
-      <div ref={scope} className="flex flex-col items-center gap-4 sm:gap-6">
-        <HangmanDrawing livesLeft={lives} status={game.status} />
-        <HangmanWord word={game.word} guessed={game.guessed} reveal={game.status === 'lost'} />
-      </div>
-
-      <div className="flex min-h-12 items-center justify-center text-center">
-        {game.hintUsed ? (
-          <motion.p
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-md border-2 border-dashed border-ink px-4 py-2 font-medium"
-          >
-            <span className="mr-2 font-mono text-xs font-bold tracking-widest text-muted uppercase">Hint</span>
-            {game.hint}
-          </motion.p>
-        ) : finished ? null : hintCost === null ? (
-          <p className="text-sm text-muted">No hints on Hard — you've got this.</p>
-        ) : (
-          <Button variant="secondary" className="py-2 text-base" onClick={onHint} disabled={!canUseHint(game)}>
-            Hint {hintCost > 0 ? `(costs ${hintCost} ${hintCost === 1 ? 'life' : 'lives'})` : '(free)'}
-          </Button>
-        )}
-      </div>
-
-      {finished && !showResult && (
-        <div className="flex gap-3">
-          <Button variant="secondary" onClick={() => setShowResult(true)}>
-            View result
-          </Button>
-          <Button onClick={onPlayAgain}>{game.mode === 'daily' ? 'Play classic' : 'Play again'} <ArrowIcon /></Button>
+    <div className="grid flex-1 items-center gap-5 pb-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
+      {/* The stage: Pista's little theatre. It shakes on every miss. */}
+      <section
+        ref={scope}
+        aria-label="Stage"
+        className={`relative flex flex-col items-center overflow-hidden rounded-[2rem] p-4 transition-colors duration-500 sm:p-6 ${won ? 'bg-kernel' : game.status === 'lost' ? 'bg-skin-soft' : 'bg-kernel-soft'}`}
+      >
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <span className="rounded-full bg-surface px-3 py-1.5 text-sm font-semibold">
+            {game.mode === 'daily' ? `Daily #${dailyNumber(game.dailyKey ?? '')}` : DIFFICULTIES[game.difficulty].label}
+            {' · '}
+            {category.label}
+          </span>
+          <span className="rounded-full bg-surface px-3 py-1.5">
+            <LivesBar livesLeft={lives} maxLives={DIFFICULTIES[game.difficulty].lives} />
+          </span>
         </div>
-      )}
+        <div className="py-3 sm:py-6">
+          <HangmanDrawing livesLeft={lives} status={game.status} />
+        </div>
+      </section>
 
-      <Keyboard word={game.word} guessed={game.guessed} disabled={finished} onGuess={onGuess} />
+      <div className="flex flex-col items-center gap-5 sm:gap-7">
+        <HangmanWord word={game.word} guessed={game.guessed} reveal={game.status === 'lost'} celebrate={won} />
 
-      <p className="hidden font-mono text-xs text-muted sm:block">
-        Tip: type letters on your keyboard{finished ? ' · press Enter for a new game' : ''}.
-      </p>
+        <div className="flex min-h-12 items-center justify-center text-center">
+          {game.hintUsed ? (
+            <motion.p
+              initial={{ opacity: 0, y: 6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="rounded-2xl border-2 border-dashed border-husk bg-surface px-4 py-2.5 font-medium"
+            >
+              <span className="mr-2 rounded-full bg-ink px-2 py-0.5 text-xs font-bold text-paper">Hint</span>
+              {game.hint}
+            </motion.p>
+          ) : finished ? null : hintCost === null ? (
+            <p className="text-sm text-muted">No hints on Hard. You've got this.</p>
+          ) : (
+            <Button variant="secondary" size="sm" onClick={onHint} disabled={!canUseHint(game)}>
+              <BulbIcon /> Hint {hintCost > 0 ? `(costs ${hintCost} ${hintCost === 1 ? 'life' : 'lives'})` : '(free)'}
+            </Button>
+          )}
+        </div>
+
+        {finished && !showResult && (
+          <div className="flex gap-3">
+            <Button variant="secondary" onClick={() => setShowResult(true)}>
+              View result
+            </Button>
+            <Button onClick={onPlayAgain}>
+              {game.mode === 'daily' ? 'Play classic' : 'Play again'} <ArrowIcon />
+            </Button>
+          </div>
+        )}
+
+        <Keyboard word={game.word} guessed={game.guessed} disabled={finished} onGuess={onGuess} />
+
+        <p className="hidden text-sm text-muted sm:block">
+          Tip: type letters on your keyboard{finished ? ' · press Enter for a new game' : ''}.
+        </p>
+      </div>
 
       <p className="sr-only" aria-live="polite">
         {announcement(game)}

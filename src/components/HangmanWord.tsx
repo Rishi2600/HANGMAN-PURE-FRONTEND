@@ -12,7 +12,8 @@ type Props = {
 export function HangmanWord({ word, guessed, reveal, celebrate = false }: Props) {
   const pattern = [...word].map((l) => (guessed.includes(l) ? l : '_')).join(' ')
   // Long words get narrower tiles on phones so they fit on one or two lines.
-  const size = word.length > 9 ? 'h-12 w-8 text-2xl' : 'h-14 w-10 text-3xl'
+  const size =
+    word.length > 9 ? 'h-12 w-8 text-2xl sm:h-15 sm:w-11 sm:text-3xl' : 'h-14 w-10 text-3xl sm:h-18 sm:w-14 sm:text-4xl'
 
   return (
     <div>
@@ -34,7 +35,7 @@ export function HangmanWord({ word, guessed, reveal, celebrate = false }: Props)
               key={i}
               animate={celebrate ? { y: [0, -14, 0] } : { y: 0 }}
               transition={celebrate ? { delay: 0.5 + i * 0.06, duration: 0.45 } : undefined}
-              className={`grid place-items-center rounded-xl border-2 font-mono font-bold uppercase transition-colors duration-300 sm:h-18 sm:w-14 sm:text-4xl ${size} ${tone}`}
+              className={`grid place-items-center rounded-xl border-2 font-mono font-bold uppercase transition-colors duration-300 ${size} ${tone}`}
             >
               {visible && (
                 // The letter flips up into the tile like a split-flap display.
