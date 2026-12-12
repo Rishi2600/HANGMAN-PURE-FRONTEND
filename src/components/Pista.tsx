@@ -55,7 +55,7 @@ function Face({ mood }: { mood: Mood }) {
     <g className="stroke-nut-line" strokeLinecap="round" strokeLinejoin="round">
       {eye(-7)}
       {eye(7)}
-      {(mood === 'nervous' || mood === 'scared') && <path d="M-12 27 l7 3 M12 27 l-7 3" strokeWidth={2.5} />}
+      {(mood === 'nervous' || mood === 'scared') && <path d="M-12 30 l7 -4 M12 30 l-7 -4" strokeWidth={2.5} />}
       <path d={mouth} strokeWidth={3} className={mood === 'happy' || mood === 'scared' ? 'fill-skin' : ''} fill="none" />
       {mood === 'scared' && (
         <motion.path

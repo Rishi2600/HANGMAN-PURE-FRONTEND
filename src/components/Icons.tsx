@@ -10,7 +10,8 @@ function Icon({ children, ...rest }: SVGProps<SVGSVGElement> & { children: React
       fill="none"
       stroke="currentColor"
       strokeWidth={2}
-      strokeLinecap="square"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
       {...rest}
     >

@@ -1,20 +1,27 @@
 import type { ComponentProps } from 'react'
 
 const VARIANTS = {
-  primary: 'border-ink bg-kernel text-kernel-ink shadow-hard',
-  secondary: 'border-ink bg-surface text-ink shadow-hard hover:bg-wash',
-  // For use on an ink-coloured panel: border and shadow flip to the ground colour so the edge still shows.
-  inverse: 'border-paper bg-kernel text-kernel-ink shadow-[4px_4px_0_var(--paper)]',
+  primary: 'bg-kernel text-kernel-ink shadow-key-kernel hover:brightness-105',
+  secondary: 'border-2 border-line bg-surface text-ink shadow-key hover:bg-wash',
+  // For use on an ink-coloured panel: same kernel fill, its edge flips to the ground so it still shows.
+  inverse: 'bg-kernel text-kernel-ink shadow-[0_4px_0_var(--paper)] hover:brightness-105',
+  ghost: 'text-ink hover:bg-wash',
 }
 
-type Props = ComponentProps<'button'> & { variant?: keyof typeof VARIANTS }
+const SIZES = {
+  md: 'px-6 py-3 text-base',
+  lg: 'px-8 py-4 text-lg',
+  sm: 'px-4 py-2 text-sm',
+}
 
-/** A flat, bordered button that "presses" into its hard shadow. Extra props (onClick, disabled, aria-*) pass through. */
-export function Button({ variant = 'primary', className = '', type = 'button', ...rest }: Props) {
+type Props = ComponentProps<'button'> & { variant?: keyof typeof VARIANTS; size?: keyof typeof SIZES }
+
+/** A pill-shaped tactile button: it sits on a solid edge and sinks onto it when pressed (the `press` utility). */
+export function Button({ variant = 'primary', size = 'md', className = '', type = 'button', ...rest }: Props) {
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-md border-2 px-5 py-3 font-display text-base font-semibold tracking-tight transition-[transform,box-shadow,background-color] duration-100 enabled:active:translate-x-1 enabled:active:translate-y-1 enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`press inline-flex items-center justify-center gap-2 rounded-full font-display font-bold tracking-tight disabled:cursor-not-allowed disabled:opacity-40 ${SIZES[size]} ${VARIANTS[variant]} ${className}`}
       {...rest}
     />
   )
