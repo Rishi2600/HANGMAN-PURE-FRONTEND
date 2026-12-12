@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'motion/react'
+import { motion, type PanInfo } from 'motion/react'
 import { CloseIcon } from './Icons'
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
 
 const FOCUSABLE = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
 
-/** Accessible dialog rendered into document.body via a portal. */
+/** Accessible dialog rendered into document.body via a portal. A draggable bottom sheet on phones. */
 export function Modal({ title, onClose, children }: Props) {
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
@@ -46,10 +46,15 @@ export function Modal({ title, onClose, children }: Props) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
+  // On phones the panel is a bottom sheet: drag it down far (or fast) enough and it closes.
+  function onDragEnd(_: unknown, info: PanInfo) {
+    if (info.offset.y > 120 || info.velocity.y > 600) onClose()
+  }
+
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <motion.div
-        className="absolute inset-0 bg-scrim/60 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-scrim/55 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         onClick={onClose}
@@ -59,20 +64,25 @@ export function Modal({ title, onClose, children }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        initial={{ y: 48, opacity: 0, scale: 0.96 }}
+        initial={{ y: 80, opacity: 0, scale: 0.97 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-md border-2 border-ink bg-surface p-6 shadow-hard sm:p-8"
+        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+        drag="y"
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0, bottom: 0.6 }}
+        onDragEnd={onDragEnd}
+        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[2rem] bg-surface px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lift sm:rounded-[2rem] sm:p-8"
       >
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-3 right-3 grid size-9 place-items-center rounded-md border-2 border-transparent hover:border-ink"
+          className="absolute top-4 right-4 grid size-10 place-items-center rounded-full hover:bg-wash"
         >
           <CloseIcon />
         </button>
-        <h2 id={titleId} className="mb-4 text-center font-display text-3xl font-bold tracking-[-0.03em]">
+        <h2 id={titleId} className="mb-5 text-center font-display text-4xl font-extrabold tracking-tight font-condensed">
           {title}
         </h2>
         {children}

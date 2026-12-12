@@ -1,4 +1,4 @@
-import { score, type ActiveGame } from './game'
+import { MAX_LIVES, livesLeft, score, type ActiveGame } from './game'
 
 export type Stats = {
   played: number
@@ -7,6 +7,8 @@ export type Stats = {
   bestStreak: number
   bestScore: number
   totalScore: number
+  /** wins[n] = games won with n lives left. Optional: stats saved before it existed don't have it. */
+  winsByLives?: number[]
 }
 
 export const EMPTY_STATS: Stats = {
@@ -16,6 +18,7 @@ export const EMPTY_STATS: Stats = {
   bestStreak: 0,
   bestScore: 0,
   totalScore: 0,
+  winsByLives: Array<number>(MAX_LIVES + 1).fill(0),
 }
 
 /** Returns a new Stats object — never mutates the old one (React state must be immutable). */
@@ -23,6 +26,8 @@ export function recordResult(stats: Stats, game: ActiveGame): Stats {
   const won = game.status === 'won'
   const points = score(game)
   const currentStreak = won ? stats.currentStreak + 1 : 0
+  const winsByLives = [...(stats.winsByLives ?? EMPTY_STATS.winsByLives!)]
+  if (won) winsByLives[livesLeft(game)] += 1
   return {
     played: stats.played + 1,
     wins: stats.wins + (won ? 1 : 0),
@@ -30,6 +35,7 @@ export function recordResult(stats: Stats, game: ActiveGame): Stats {
     bestStreak: Math.max(stats.bestStreak, currentStreak),
     bestScore: Math.max(stats.bestScore, points),
     totalScore: stats.totalScore + points,
+    winsByLives,
   }
 }
 
