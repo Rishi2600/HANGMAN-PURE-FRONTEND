@@ -17,11 +17,16 @@
   --muted: #5b6650;
   --line: #c5ceb2;
   --wash: #e3ead2;
+  --edge: #b3be98; /* the "side" of a raised surface: keycap depth */
   --kernel: #93c572;
+  --kernel-soft: #dcebc9;
+  --kernel-edge: #5e8a3a;
   --kernel-ink: #1f2b16; /* text on kernel: stays dark in both themes */
   --skin: #8e3b52;
+  --skin-soft: #f2dde2;
   --husk: #8a7252;
   --scrim: #0e1409; /* modal backdrop: stays dark in both themes */
+  --grain-opacity: 0.06;
 }
 .dark {
   --paper: #13180f;
@@ -30,11 +35,16 @@
   --muted: #9da78e;
   --line: #364130;
   --wash: #242d1e;
+  --edge: #070a05;
   --kernel: #9fcf7c;
+  --kernel-soft: #26331d;
+  --kernel-edge: #4f7a33;
   --kernel-ink: #13180f;
   --skin: #e08a9c;
+  --skin-soft: #3a2129;
   --husk: #b9a07a;
   --scrim: #050803;
+  --grain-opacity: 0.09;
 }
 
 /* `inline` makes the utilities reference the variables directly, so they follow the theme switch. */
@@ -45,27 +55,58 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-wash: var(--wash);
+  --color-edge: var(--edge);
   --color-kernel: var(--kernel);
+  --color-kernel-soft: var(--kernel-soft);
+  --color-kernel-edge: var(--kernel-edge);
   --color-kernel-ink: var(--kernel-ink);
   --color-skin: var(--skin);
+  --color-skin-soft: var(--skin-soft);
   --color-husk: var(--husk);
   --color-scrim: var(--scrim);
+
+  /* Tactile depth: a solid "side" under raised things. Pressing removes it (see .press). */
+  --shadow-key: 0 4px 0 var(--edge);
+  --shadow-key-sm: 0 3px 0 var(--edge);
+  --shadow-key-kernel: 0 4px 0 var(--kernel-edge);
+  --shadow-lift: 0 28px 60px -28px color-mix(in oklab, var(--scrim) 55%, transparent);
+  /* Kept for components not yet moved to the tactile style. */
+  --shadow-hard: 0 4px 0 var(--edge);
+  --shadow-hard-sm: 0 3px 0 var(--edge);
 }
 
 @theme {
-  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* Self-hosted variable fonts (see main.tsx): they work offline in the PWA. */
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  /* Hard offset shadows in ink: the "printed" look that replaces coloured depth. */
-  --shadow-hard: 4px 4px 0 var(--ink);
-  --shadow-hard-sm: 2px 2px 0 var(--ink);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --animate-sway: sway 2.4s ease-in-out infinite;
+  --animate-bob: bob 3.2s ease-in-out infinite;
 
   @keyframes sway {
     0%, 100% { rotate: 3deg; }
     50% { rotate: -3deg; }
+  }
+  @keyframes bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+  }
+}
+
+/* Condensed display cut: Bricolage has a width axis, so headings get narrower, not just bolder. */
+@utility font-condensed {
+  font-stretch: 78%;
+}
+
+/* A raised control that sinks onto its own edge when pressed. */
+@utility press {
+  transition: translate 90ms ease-out, box-shadow 90ms ease-out, background-color 150ms;
+  &:enabled:active {
+    translate: 0 4px;
+    box-shadow: none;
   }
 }
 
@@ -84,14 +125,34 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  /* Paper grain: an SVG noise tile laid over everything, never catching clicks. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark body::after {
+    filter: invert(1);
+  }
   ::selection {
     background-color: var(--kernel);
     color: var(--kernel-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 3px solid var(--kernel-edge);
     outline-offset: 3px;
   }
+}
+
+/* Theme switch: the new theme is revealed as a growing circle (clip-path set from JS), not a cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
