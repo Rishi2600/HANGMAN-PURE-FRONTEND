@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
-import { score, type ActiveGame } from '../game/game'
+import NumberFlow from '@number-flow/react'
+import { toast } from 'sonner'
+import { livesLeft, score, type ActiveGame } from '../game/game'
 import { shareText } from '../game/daily'
 import { getCategory } from '../game/words'
 import type { Stats } from '../game/stats'
 import { Button } from './Button'
 import { Countdown } from './Countdown'
+import { ShareIcon } from './Icons'
 import { Modal } from './Modal'
+import { Pista } from './Pista'
 
-const CHEERS = ['You got it.', 'Nailed it.', 'Word wizard.', 'Saved him.', 'Brilliant.']
+const CHEERS = ['You got it.', 'Nailed it.', 'Word wizard.', 'Pista lives.', 'Brilliant.']
 
 type Props = {
   game: ActiveGame
@@ -20,14 +24,14 @@ type Props = {
 export function GameOverModal({ game, stats, onPlayAgain, onMenu, onClose }: Props) {
   const won = game.status === 'won'
   const category = getCategory(game.category)
-  const [copied, setCopied] = useState(false)
-
-  // Hide the "Copied!" label after 2s; the cleanup cancels the timer if the modal closes first.
+  const points = score(game)
+  // NumberFlow animates between values, so start at 0 and set the real score a beat later to get a count-up.
+  // The cleanup cancels the timer if the modal closes first.
+  const [shownPoints, setShownPoints] = useState(0)
   useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), 2000)
+    const timer = setTimeout(() => setShownPoints(points), 350)
     return () => clearTimeout(timer)
-  }, [copied])
+  }, [points])
 
   async function share() {
     const text = shareText(game)
@@ -36,7 +40,7 @@ export function GameOverModal({ game, stats, onPlayAgain, onMenu, onClose }: Pro
         await navigator.share({ text })
       } else {
         await navigator.clipboard.writeText(text)
-        setCopied(true)
+        toast.success('Result copied to clipboard')
       }
     } catch {
       // The user dismissed the share sheet; nothing to do.
@@ -47,11 +51,15 @@ export function GameOverModal({ game, stats, onPlayAgain, onMenu, onClose }: Pro
     // Picking by id (not Math.random) keeps rendering pure and the title stable across re-renders.
     <Modal title={won ? CHEERS[game.id % CHEERS.length] : 'Out of lives.'} onClose={onClose}>
       <div className="flex flex-col items-center gap-5 text-center">
+        <div className={`-mt-2 grid size-28 place-items-center rounded-full ${won ? 'bg-kernel-soft' : 'bg-skin-soft'}`}>
+          <svg viewBox="-60 -10 120 160" className={`h-24 w-auto ${won ? 'animate-bob' : 'animate-sway'}`} aria-hidden="true">
+            <Pista mood={won ? 'happy' : 'dead'} waving={won} />
+          </svg>
+        </div>
+
         <div>
-          <p className="font-mono text-xs font-bold tracking-widest text-muted uppercase">The word was</p>
-          <p
-            className={`my-1 font-mono text-4xl font-bold tracking-[0.15em] uppercase ${won ? '' : 'text-skin line-through decoration-2'}`}
-          >
+          <p className="text-sm font-semibold text-muted">The word was</p>
+          <p className={`my-1 font-mono text-4xl font-bold tracking-[0.12em] uppercase ${won ? '' : 'text-skin line-through decoration-2'}`}>
             {game.word}
           </p>
           <p className="text-muted">
@@ -60,22 +68,28 @@ export function GameOverModal({ game, stats, onPlayAgain, onMenu, onClose }: Pro
         </div>
 
         {won && (
-          <dl className="grid w-full grid-cols-2 gap-3">
-            <div className="rounded-md border-2 border-ink bg-kernel p-3 text-kernel-ink">
-              <dt className="font-mono text-xs font-bold tracking-widest uppercase">Score</dt>
-              <dd className="font-mono text-3xl font-bold">+{score(game)}</dd>
+          <dl className="grid w-full grid-cols-3 gap-2.5">
+            <div className="col-span-1 rounded-2xl bg-kernel p-3 text-kernel-ink shadow-key-kernel">
+              <dt className="text-xs font-bold">Score</dt>
+              <dd className="font-mono text-3xl font-bold">
+                <NumberFlow value={shownPoints} prefix="+" />
+              </dd>
             </div>
-            <div className="rounded-md border-2 border-ink p-3">
-              <dt className="font-mono text-xs font-bold tracking-widest text-muted uppercase">Streak</dt>
+            <div className="rounded-2xl bg-wash p-3">
+              <dt className="text-xs font-semibold text-muted">Lives left</dt>
+              <dd className="font-mono text-3xl font-bold">{livesLeft(game)}</dd>
+            </div>
+            <div className="rounded-2xl bg-wash p-3">
+              <dt className="text-xs font-semibold text-muted">Streak</dt>
               <dd className="font-mono text-3xl font-bold">{stats.currentStreak}</dd>
             </div>
           </dl>
         )}
 
         {game.mode === 'daily' && (
-          <div className="flex w-full flex-col items-center gap-3 rounded-md border-2 border-dashed border-line p-4">
+          <div className="flex w-full flex-col items-center gap-3 rounded-2xl bg-wash p-4">
             <Button variant="secondary" onClick={share} className="w-full">
-              {copied ? 'Copied to clipboard' : 'Share result'}
+              <ShareIcon /> Share result
             </Button>
             <p className="text-sm text-muted">
               Next daily word in <Countdown />

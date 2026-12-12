@@ -1,9 +1,10 @@
 import { Suspense, lazy, useEffect, useReducer, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { Toaster, toast } from 'sonner'
 import { Header } from './components/Header'
 import { GameScreen } from './components/GameScreen'
 import { StartScreen, type ClassicOptions } from './components/StartScreen'
-import { IDLE, gameReducer, isCorrect, type GameAction, type GameState } from './game/game'
+import { IDLE, gameReducer, isCorrect, livesLeft, type GameAction, type GameState } from './game/game'
 import { buildDailyGame, dateKey, type DailyRecord } from './game/daily'
 import { EMPTY_STATS, recordResult, type Stats } from './game/stats'
 import { wordsIn } from './game/words'
@@ -64,6 +65,10 @@ function App() {
   function commit(action: Extract<GameAction, { type: 'guess' | 'hint' }>) {
     if (game.status !== 'playing') return
     const next = gameReducer(game, action)
+    if (next === game && action.type === 'guess' && game.guessed.includes(action.letter.toLowerCase())) {
+      // The same id replaces the toast instead of stacking one per key press.
+      toast(`You already tried ${action.letter.toUpperCase()}`, { id: 'repeat' })
+    }
     if (next === game || next.status === 'idle') return
     dispatch(action)
 
@@ -79,7 +84,13 @@ function App() {
       }))
     }
 
+    if (next.status === 'playing' && livesLeft(next) === 1 && livesLeft(game) > 1) {
+      toast('Last life. Pista is sweating.', { id: 'last-life' })
+    }
+
     if (next.status !== 'playing') {
+      const streak = next.status === 'won' ? stats.currentStreak + 1 : 0
+      if (streak > 0 && streak % 3 === 0) toast.success(`${streak} wins in a row!`)
       setStats((s) => recordResult(s, next))
       play(next.status === 'won' ? 'win' : 'lose')
       if (next.status === 'won') celebrate()
@@ -144,6 +155,18 @@ function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+
+      {/* Sonner renders toasts in its own portal; unstyled + classNames lets them use the theme tokens. */}
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          unstyled: true,
+          classNames: {
+            toast:
+              'flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 font-semibold text-paper shadow-lift',
+          },
+        }}
+      />
 
       <Suspense fallback={null}>
         {statsOpen && (
