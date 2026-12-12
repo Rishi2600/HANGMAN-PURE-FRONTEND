@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { motion } from 'motion/react'
 
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 
@@ -9,11 +10,12 @@ type Props = {
   onGuess: (letter: string) => void
 }
 
-// Colour backs up shape, never replaces it: hits are filled kernel green, misses turn wine and get struck through.
+// Raised keycaps that stay pressed in once used. Colour backs up shape, never replaces it:
+// hits are filled kernel green, misses turn wine and get struck through.
 const KEY_STYLES = {
-  idle: 'border-ink bg-surface text-ink shadow-hard-sm hover:bg-wash',
-  correct: 'border-ink bg-kernel text-kernel-ink',
-  wrong: 'border-skin/40 bg-transparent text-skin line-through decoration-2',
+  idle: 'border-line bg-surface text-ink shadow-key-sm hover:bg-wash hover:-translate-y-0.5',
+  correct: 'translate-y-[3px] border-kernel-edge bg-kernel text-kernel-ink',
+  wrong: 'translate-y-[3px] border-skin/30 bg-skin-soft text-skin line-through decoration-2',
 }
 
 // memo: the keyboard only re-renders when its props change, not on every parent render.
@@ -27,16 +29,20 @@ function KeyboardImpl({ word, guessed, disabled, onGuess }: Props) {
             const used = guessed.includes(letter)
             const state = !used ? 'idle' : word.includes(letter) ? 'correct' : 'wrong'
             return (
-              <button
+              <motion.button
                 key={letter}
                 type="button"
                 onClick={() => onGuess(letter)}
                 disabled={used || disabled}
+                // Pop when the key changes state. Motion compares the keyframes, so it only runs on a change.
+                animate={state === 'idle' ? { scale: 1 } : { scale: [1, 1.18, 1] }}
+                whileTap={{ scale: 0.92 }}
+                transition={{ duration: 0.3 }}
                 aria-label={`${letter.toUpperCase()}${used ? (state === 'correct' ? ', in the word' : ', not in the word') : ''}`}
-                className={`h-12 min-w-0 flex-1 basis-0 rounded-md border-2 font-mono text-lg font-bold uppercase transition-[transform,box-shadow,background-color] duration-100 enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:shadow-none disabled:cursor-not-allowed sm:h-14 sm:max-w-12 sm:text-xl ${KEY_STYLES[state]} ${disabled && !used ? 'opacity-40' : ''}`}
+                className={`h-13 min-w-0 flex-1 basis-0 rounded-xl border-2 font-mono text-lg font-bold uppercase transition-[translate,box-shadow,background-color] duration-150 disabled:cursor-not-allowed sm:h-14 sm:max-w-13 sm:text-xl ${KEY_STYLES[state]} ${disabled && !used ? 'opacity-40' : ''}`}
               >
                 {letter}
-              </button>
+              </motion.button>
             )
           })}
         </div>
